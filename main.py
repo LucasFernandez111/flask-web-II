@@ -23,6 +23,35 @@ def age():
     except ValueError:
         return jsonify({"error": "Formato de fecha invalido"}), 400
     
+    
+# EJERCICIO 2 - API que devuelva la CUIT de un beneficiario dado un DNI  
+@app.get('/api/cuit')
+def get_cuit() :
+    dni = request.args.get('dni')
+    genero = request.args.get('genero', '').upper() 
+
+    if not is_valid_dni(dni):
+        return jsonify({"error": "DNI invalido. Debe contener solo numeros."}), 400
+    
+    prefix = get_prefix(genero)
+    
+    z = calcular_modulo_11(prefix, dni)
+    
+    if z == 10:
+        prefix = 23
+        z = calcular_modulo_11(prefix, dni)
+    
+    cuit = f"{prefix}-{dni}-{z}" 
+    return jsonify({"cuit": cuit}),200
+
+  
+def get_prefix(genero: str) -> int:
+    return 20 if genero == 'M' else 27
+   
+def is_valid_dni(dni: str | None) -> bool:
+    return bool(dni) and dni.isdigit()
+
+def calcular_modulo_11(prefijo: int, dni: str) -> int:
     dni_formateado = dni.zfill(8)
 
     cadena = f"{prefijo}{dni_formateado}"
